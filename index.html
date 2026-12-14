@@ -1,1 +1,100 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOP SWAG | Official Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font-family:Arial,sans-serif}
+header{background:#080808;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:bold;letter-spacing:4px}
+header a{color:white;text-decoration:none;margin-left:12px;font-size:13px}
+.hero{background:#111;color:white;text-align:center;padding:75px 20px}
+.hero h1{font-size:43px;letter-spacing:5px;margin:0}
+.hero p{color:#ccc}
+.btn{display:inline-block;background:white;color:black;padding:14px 25px;text-decoration:none;font-weight:bold;margin-top:15px}
+section{padding:30px 18px}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.product{border:1px solid #eee;padding-bottom:14px}
+.product img{width:100%;height:210px;object-fit:cover;background:#eee}
+.product h3,.product p{margin:10px}
+.price{font-weight:bold}
+.product button{margin:0 10px;padding:10px;background:#111;color:white;border:0}
+.cart{background:#f4f4f4;padding:20px;margin:18px}
+footer{background:#080808;color:white;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">TOP SWAG</div>
+<nav>
+<a href="#shop">SHOP</a>
+<a href="#cart">CART</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>TOP SWAG</h1>
+<p>STYLE. QUALITY. EXCLUSIVITY.</p>
+<p>Discover our latest streetwear collection.</p>
+<a class="btn" href="#shop">SHOP NOW</a>
+</div>
+
+<section id="shop">
+<h2>NEW COLLECTION</h2>
+<div class="products" id="products">
+<div class="product">
+<img src="https://placehold.co/400x500/222/fff?text=TOP+SWAG+TEE" alt="Classic Tee">
+<h3>Classic Tee</h3>
+<p class="price">₦15,000</p>
+<p>Sizes: S, M, L, XL</p>
+<button onclick="addToCart('Classic Tee',15000)">ADD TO CART</button>
+</div>
+<div class="product">
+<img src="https://placehold.co/400x500/333/fff?text=TOP+SWAG+HOODIE" alt="Street Hoodie">
+<h3>Street Hoodie</h3>
+<p class="price">₦30,000</p>
+<p>Sizes: M, L, XL</p>
+<button onclick="addToCart('Street Hoodie',30000)">ADD TO CART</button>
+</div>
+</div>
+</section>
+
+<section class="cart" id="cart">
+<h2>YOUR CART</h2>
+<div id="cartItems">Your cart is empty.</div>
+<p id="total">Total: ₦0</p>
+<button onclick="checkout()">ORDER ON WHATSAPP</button>
+</section>
+
+<footer>
+<h3>TOP SWAG</h3>
+<p>Limited pieces. Exclusive style.</p>
+<p>© 2026 TOP SWAG</p>
+</footer>
+
+<script>
+let cart=[];
+function addToCart(name,price){
+cart.push({name,price});
+renderCart();
+}
+function renderCart(){
+document.getElementById('cartItems').innerHTML=
+cart.length?cart.map(x=>x.name+' — ₦'+x.price.toLocaleString()).join('<br>'):'Your cart is empty.';
+document.getElementById('total').textContent=
+'Total: ₦'+cart.reduce((s,x)=>s+x.price,0).toLocaleString();
+}
+function checkout(){
+if(!cart.length){alert('Your cart is empty');return;}
+let message='Hello TOP SWAG! I want to order:\n'+
+cart.map(x=>x.name+' - ₦'+x.price.toLocaleString()).join('\n')+
+'\nTotal: ₦'+cart.reduce((s,x)=>s+x.price,0).toLocaleString();
+alert('Your order details are ready. We will connect WhatsApp ordering after setup.');
+}
+</script>
+</body>
+</html>
