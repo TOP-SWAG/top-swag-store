@@ -1,1 +1,219 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOP SWAG | Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;color:#111;font-family:Arial,sans-serif}
+header{background:#080808;color:white;padding:22px}
+header h2{letter-spacing:4px;margin:0}
+header p{font-size:12px;color:#aaa}
+main{max-width:1000px;margin:auto;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat,.panel{background:white;padding:17px;border-radius:9px;margin-bottom:15px}
+.stat strong{font-size:22px;display:block;margin-top:8px}
+.panel h3{margin-top:0}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:5px;margin:7px 0 14px;font:inherit}
+label{font-size:13px;font-weight:bold}
+button{padding:11px 15px;border:0;border-radius:4px;cursor:pointer;font-weight:bold}
+.primary{background:#080808;color:white}
+.delete{background:#eee;color:#b00020}
+.edit{background:#eee;color:#111}
+.product{border-bottom:1px solid #eee;padding:14px 0;display:flex;gap:12px;align-items:center}
+.product img{width:65px;height:75px;object-fit:cover;background:#eee;border-radius:4px}
+.product-info{flex:1;min-width:0}
+.product-info p{font-size:12px;color:#777}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.preview{width:100%;max-height:180px;object-fit:contain;display:none;margin-bottom:12px}
+.note{font-size:12px;color:#777;line-height:1.5}
+@media(max-width:450px){
+.stats{grid-template-columns:1fr 1fr}
+.product{align-items:flex-start}
+.product img{width:55px;height:65px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>TOP SWAG</h2>
+<p>OWNER ADMINISTRATION DASHBOARD</p>
+</header>
+
+<main>
+
+<div class="stats">
+<div class="stat">Products<strong id="count">0</strong></div>
+<div class="stat">Total stock<strong id="stockTotal">0</strong></div>
+<div class="stat">Sold out<strong id="soldOut">0</strong></div>
+</div>
+
+<div class="panel">
+<h3 id="formTitle">ADD NEW PRODUCT</h3>
+
+<form id="productForm">
+<label>Product name</label>
+<input id="name" required placeholder="e.g. Signature Cropped Tee">
+
+<label>Price (₦)</label>
+<input id="price" type="number" min="1" required placeholder="15000">
+
+<label>Product image</label>
+<input id="image" type="file" accept="image/*">
+<img id="preview" class="preview" alt="Product preview">
+
+<label>Available sizes</label>
+<input id="sizes" required placeholder="S, M, L, XL">
+
+<label>Stock quantity</label>
+<input id="stock" type="number" min="0" required placeholder="20">
+
+<button class="primary" type="submit" id="saveBtn">ADD PRODUCT</button>
+<button type="button" class="edit" onclick="resetForm()">CANCEL</button>
+</form>
+<p class="note">Product images are stored locally in this prototype. We'll add permanent cloud image storage later.</p>
+</div>
+
+<div class="panel">
+<h3>YOUR PRODUCTS</h3>
+<input id="search" placeholder="Search products..." oninput="render()">
+<div id="productList"></div>
+</div>
+
+<div class="panel">
+<h3>ORDERS</h3>
+<p class="note">Customer orders will appear here after the database and checkout system are connected.</p>
+</div>
+
+</main>
+
+<script>
+const starter=[
+{name:"Classic Tee",price:15000,image:"https://placehold.co/400x500/222/fff?text=TOP+SWAG",sizes:"S, M, L, XL",stock:20},
+{name:"Street Hoodie",price:30000,image:"https://placehold.co/400x500/333/fff?text=TOP+SWAG",sizes:"M, L, XL",stock:10}
+];
+
+let products;
+try{
+products=JSON.parse(localStorage.getItem("topSwagProducts"))||starter;
+}catch(e){products=starter}
+
+let editing=-1;
+let imageData="";
+
+function save(){
+try{
+localStorage.setItem("topSwagProducts",JSON.stringify(products));
+}catch(e){
+alert("Browser storage is full. Please use smaller images.");
+}
+}
+
+function render(){
+const query=document.getElementById("search").value.toLowerCase();
+document.getElementById("count").textContent=products.length;
+document.getElementById("stockTotal").textContent=products.reduce((a,p)=>a+Number(p.stock),0);
+document.getElementById("soldOut").textContent=products.filter(p=>Number(p.stock)===0).length;
+
+document.getElementById("productList").innerHTML=products.map((p,i)=>({p,i})).filter(x=>x.p.name.toLowerCase().includes(query)).map(({p,i})=>`
+<div class="product">
+<img src="${p.image}" alt="">
+<div class="product-info">
+<strong>${escapeHTML(p.name)}</strong>
+<p>₦${Number(p.price).toLocaleString()}</p>
+<p>${escapeHTML(p.sizes)} · Stock: ${p.stock}</p>
+<div class="actions">
+<button class="edit" onclick="editProduct(${i})">EDIT</button>
+<button class="delete" onclick="deleteProduct(${i})">DELETE</button>
+</div>
+</div>
+</div>`).join("")||"<p>No products found.</p>";
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+document.getElementById("image").addEventListener("change",e=>{
+const file=e.target.files[0];
+if(!file)return;
+if(file.size>1024*1024){
+alert("Please choose an image smaller than 1MB.");
+e.target.value="";
+return;
+}
+const reader=new FileReader();
+reader.onload=()=>{
+imageData=reader.result;
+const preview=document.getElementById("preview");
+preview.src=imageData;
+preview.style.display="block";
+};
+reader.readAsDataURL(file);
+});
+
+document.getElementById("productForm").addEventListener("submit",e=>{
+e.preventDefault();
+
+const name=document.getElementById("name").value.trim();
+const price=Number(document.getElementById("price").value);
+const sizes=document.getElementById("sizes").value.trim();
+const stock=Number(document.getElementById("stock").value);
+
+if(!name||price<=0||!sizes||stock<0)return;
+
+const old=editing>=0?products[editing]:null;
+
+const product={
+name,price,
+image:imageData||old?.image||"https://placehold.co/400x500/222/fff?text=TOP+SWAG",
+sizes,stock
+};
+
+if(editing>=0)products[editing]=product;
+else products.push(product);
+
+save();
+resetForm();
+render();
+});
+
+function editProduct(i){
+const p=products[i];
+editing=i;
+document.getElementById("name").value=p.name;
+document.getElementById("price").value=p.price;
+document.getElementById("sizes").value=p.sizes;
+document.getElementById("stock").value=p.stock;
+imageData="";
+document.getElementById("preview").src=p.image;
+document.getElementById("preview").style.display="block";
+document.getElementById("formTitle").textContent="EDIT PRODUCT";
+document.getElementById("saveBtn").textContent="SAVE CHANGES";
+window.scrollTo(0,0);
+}
+
+function deleteProduct(i){
+if(!confirm("Delete this product?"))return;
+products.splice(i,1);
+save();
+render();
+}
+
+function resetForm(){
+editing=-1;
+imageData="";
+document.getElementById("productForm").reset();
+document.getElementById("preview").style.display="none";
+document.getElementById("formTitle").textContent="ADD NEW PRODUCT";
+document.getElementById("saveBtn").textContent="ADD PRODUCT";
+}
+
+render();
+</script>
+</body>
+</html>
+
